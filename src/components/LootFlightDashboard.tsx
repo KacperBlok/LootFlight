@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
-import { Lock, RefreshCw, Search, Zap } from "lucide-react";
+import { RefreshCw, Search } from "lucide-react";
 import type { GatedFlightDeal } from "@/lib/subscriptions";
 import { TIER_CONFIGS } from "@/lib/subscriptions";
 import type {
@@ -11,14 +11,13 @@ import type {
   SniperAlertRule,
   SubscriptionTier,
 } from "@/lib/types";
-import { cn, formatPLN } from "@/lib/utils";
-import { DealCard, DealCardSkeleton } from "./DealCard";
+import { cn } from "@/lib/utils";
+import { BoardingPassCard, BoardingPassSkeleton } from "./BoardingPassCard";
 import { DealInspectorDrawer } from "./DealInspectorDrawer";
-import { FlightArcSvg } from "./FlightArcSvg";
-import { LiveRadarScanner } from "./LiveRadarScanner";
-import { PriceAnomalyChart } from "./PriceAnomalyChart";
+import { GlobalGlitchMap } from "./GlobalGlitchMap";
 import { PricingTiersSection } from "./PricingTiersSection";
 import { SniperAlertsPanel } from "./SniperAlertsPanel";
+import { SplitFlapTicker } from "./SplitFlapTicker";
 import { TierSimulatorHeader } from "./TierSimulatorHeader";
 
 interface LootFlightDashboardProps {
@@ -107,13 +106,11 @@ export function LootFlightDashboard({
     fetchAlerts();
   }
 
-  const heroDeal = deals[0];
-  const gridDeals = deals.slice(1);
   const lockedCount = deals.filter((d) => d.isLockedByTier).length;
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="bg-radar-grid min-h-screen">
+      <div className="bg-avionics-dots min-h-screen">
         <TierSimulatorHeader
           tier={tier}
           onTierChange={setTier}
@@ -121,127 +118,19 @@ export function LootFlightDashboard({
           lockedDeals={lockedCount}
         />
 
-        <main className="mx-auto max-w-7xl space-y-8 px-4 py-7 sm:px-6">
-          {/* Top Asymmetric Bento Row: Live Radar + #1 Hero Error Fare */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <LiveRadarScanner
-                telemetry={telemetry}
-                scannedRoutesCount={caps.priorityScanner ? 1480 : 620}
-                anomaliesFound={deals.length}
-                priorityScanner={caps.priorityScanner}
-              />
-            </div>
+        <SplitFlapTicker deals={deals} onSelectDeal={setSelectedDeal} />
 
-            <div className="lg:col-span-7">
-              {heroDeal ? (
-                <section className="relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-emerald-500/35 bg-zinc-900/75 p-6 backdrop-blur-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-emerald-300">
-                        <Zap className="h-3.5 w-3.5" />
-                        TOP ANOMALIA DNIA • {heroDeal.category.replace("_", " ")}
-                      </span>
-                      <span className="font-mono text-xs text-zinc-400">
-                        LOOTSCORE {heroDeal.lootScore}/100
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedDeal(heroDeal)}
-                      className="rounded-md bg-emerald-500 px-3.5 py-1.5 font-mono text-xs font-semibold text-zinc-950 transition-all duration-150 hover:bg-emerald-400 active:scale-[0.98]"
-                    >
-                      Inspekcja taryfy
-                    </button>
-                  </div>
-
-                  <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
-                    <div className="flex flex-col justify-between">
-                      <div>
-                        <div className="font-mono text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
-                          {heroDeal.origin.iata}{" "}
-                          <span className="text-zinc-500">→</span>{" "}
-                          <span className="text-emerald-400">
-                            {heroDeal.destination.iata}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-sm text-zinc-300">
-                          {heroDeal.origin.city} → {heroDeal.destination.city} (
-                          {heroDeal.destination.country})
-                        </p>
-                      </div>
-
-                      <div className="my-3">
-                        <FlightArcSvg
-                          originIata={heroDeal.origin.iata}
-                          destinationIata={heroDeal.destination.iata}
-                          layoverAirport={heroDeal.layoverAirport}
-                        />
-                      </div>
-
-                      <div className="flex items-baseline gap-3">
-                        <span className="font-mono text-3xl font-bold text-zinc-100">
-                          {formatPLN(heroDeal.pricePln)}
-                        </span>
-                        <span className="font-mono text-sm text-zinc-400 line-through">
-                          {formatPLN(heroDeal.historicalAvg90dPln)}
-                        </span>
-                        <span className="font-mono text-xs font-semibold text-emerald-400">
-                          -{Math.round(heroDeal.discountPercent)}%
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col justify-between">
-                      <PriceAnomalyChart
-                        history={heroDeal.priceHistory}
-                        historicalAvgPln={heroDeal.historicalAvg90dPln}
-                        height={120}
-                      />
-                      <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[11px] text-zinc-300">
-                        <span className="rounded border border-zinc-800 bg-zinc-950 px-2 py-0.5">
-                          {heroDeal.airline}
-                        </span>
-                        <span className="rounded border border-zinc-800 bg-zinc-950 px-2 py-0.5">
-                          {heroDeal.departureDate} → {heroDeal.returnDate}
-                        </span>
-                        <span className="rounded border border-zinc-800 bg-zinc-950 px-2 py-0.5">
-                          Fare: {heroDeal.fareBasisCode}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {heroDeal.isLockedByTier && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950/85 p-6 text-center backdrop-blur-[3px]">
-                      <Lock className="h-6 w-6 text-emerald-400" />
-                      <p className="mt-2 text-base font-semibold text-zinc-100">
-                        Główna anomalia dnia zablokowana w planie {caps.label}
-                      </p>
-                      <p className="mt-1 max-w-md text-xs text-zinc-300">
-                        {heroDeal.lockReason}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setTier(heroDeal.requiredTier ?? "PREMIUM")
-                        }
-                        className="mt-4 rounded-md bg-emerald-500 px-4 py-2 font-mono text-xs font-semibold text-zinc-950 transition-colors hover:bg-emerald-400"
-                      >
-                        Odblokuj w symulatorze ({heroDeal.requiredTier ?? "PREMIUM"})
-                      </button>
-                    </div>
-                  )}
-                </section>
-              ) : (
-                <DealCardSkeleton />
-              )}
-            </div>
-          </div>
+        <main className="mx-auto max-w-7xl space-y-7 px-4 py-6 sm:px-6">
+          {/* Interactive World Glitch Map */}
+          <GlobalGlitchMap
+            deals={deals}
+            telemetry={telemetry}
+            priorityScanner={caps.priorityScanner}
+            onSelectDeal={setSelectedDeal}
+          />
 
           {/* Filter & Search Toolbar */}
-          <section className="flex flex-col gap-3 rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3.5 md:flex-row md:items-center md:justify-between">
+          <section className="flex flex-col gap-3 rounded-xl border border-slate-800/80 bg-[#0b101b]/85 p-3.5 md:flex-row md:items-center md:justify-between">
             <div className="flex flex-wrap gap-1">
               {CATEGORY_TABS.map((tab) => {
                 const active = category === tab.key;
@@ -253,8 +142,8 @@ export function LootFlightDashboard({
                     className={cn(
                       "relative rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-colors",
                       active
-                        ? "text-zinc-950"
-                        : "text-zinc-300 hover:text-zinc-100"
+                        ? "text-slate-950"
+                        : "text-slate-300 hover:text-slate-100"
                     )}
                   >
                     {active && (
@@ -267,7 +156,7 @@ export function LootFlightDashboard({
                           stiffness: 420,
                           damping: 32,
                         }}
-                        className="absolute inset-0 rounded-md bg-zinc-100"
+                        className="absolute inset-0 rounded-md bg-amber-400"
                       />
                     )}
                     <span className="relative z-10">{tab.label}</span>
@@ -278,7 +167,7 @@ export function LootFlightDashboard({
 
             <div className="flex items-center gap-2">
               <div className="relative flex-1 md:w-72">
-                <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+                <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -289,7 +178,7 @@ export function LootFlightDashboard({
                       ? "Filtruj: WAW -> NRT < 1800 lub LOT"
                       : "Filtry tras dostępne od planu Plus"
                   }
-                  className="w-full rounded-md border border-zinc-800 bg-zinc-950 py-1.5 pr-3 pl-8 font-mono text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-md border border-slate-800 bg-[#05070b] py-1.5 pr-3 pl-8 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                 />
               </div>
 
@@ -297,12 +186,12 @@ export function LootFlightDashboard({
                 type="button"
                 onClick={() => fetchDeals(tier, category, searchQuery)}
                 aria-label="Odśwież skaner"
-                className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-950 px-3 py-1.5 font-mono text-xs text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-900"
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-[#05070b] px-3 py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-slate-700 hover:bg-slate-900"
               >
                 <RefreshCw
                   className={cn(
                     "h-3.5 w-3.5",
-                    loadingDeals && "animate-spin text-emerald-400"
+                    loadingDeals && "animate-spin text-amber-400"
                   )}
                 />
                 Skanuj
@@ -310,35 +199,29 @@ export function LootFlightDashboard({
             </div>
           </section>
 
-          {/* Bento Deals Grid */}
-          <section>
+          {/* Tactile Boarding-Pass Feed */}
+          <section className="space-y-3.5">
             {loadingDeals ? (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {Array.from({ length: 6 }).map((_, idx) => (
-                  <DealCardSkeleton key={idx} />
+              <div className="space-y-3.5">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <BoardingPassSkeleton key={idx} />
                 ))}
               </div>
-            ) : gridDeals.length === 0 && !heroDeal ? (
-              <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-10 text-center">
-                <p className="font-mono text-sm text-zinc-300">
+            ) : deals.length === 0 ? (
+              <div className="rounded-xl border border-slate-800/80 bg-[#0b101b]/70 p-10 text-center">
+                <p className="font-mono text-sm text-slate-300">
                   Brak anomalii pasujących do wybranych filtrów.
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {gridDeals.map((deal, idx) => (
-                  <div
-                    key={deal.id}
-                    className={cn(idx === 0 && "md:col-span-2")}
-                  >
-                    <DealCard
-                      deal={deal}
-                      featured={idx === 0}
-                      onSelect={setSelectedDeal}
-                    />
-                  </div>
-                ))}
-              </div>
+              deals.map((deal, idx) => (
+                <BoardingPassCard
+                  key={deal.id}
+                  deal={deal}
+                  index={idx}
+                  onSelect={setSelectedDeal}
+                />
+              ))
             )}
           </section>
 
