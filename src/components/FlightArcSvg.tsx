@@ -27,24 +27,22 @@ export function FlightArcSvg({
       >
         <defs>
           <linearGradient id="lf-arc-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#52525b" stopOpacity="0.5" />
-            <stop offset="50%" stopColor="#10b981" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#34d399" stopOpacity="1" />
+            <stop offset="0%" stopColor="#64748b" stopOpacity="0.5" />
+            <stop offset="50%" stopColor="#f59e0b" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#fbbf24" stopOpacity="1" />
           </linearGradient>
         </defs>
 
-        {/* Baseline horizon */}
         <line
           x1="28"
           y1={height - 18}
           x2="292"
           y2={height - 18}
-          stroke="rgba(255,255,255,0.08)"
+          stroke="rgba(148,163,184,0.12)"
           strokeDasharray="3 4"
           strokeWidth="1"
         />
 
-        {/* Curved flight arc */}
         <motion.path
           d={`M 28 ${height - 18} Q 160 ${compact ? 6 : 2} 292 ${height - 18}`}
           stroke="url(#lf-arc-grad)"
@@ -52,50 +50,47 @@ export function FlightArcSvg({
           strokeLinecap="round"
           initial={prefersReduced ? { pathLength: 1 } : { pathLength: 0 }}
           animate={{ pathLength: 1 }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
         />
 
-        {/* Origin beacon */}
-        <circle cx="28" cy={height - 18} r="4" fill="#e4e4e7" />
+        <circle cx="28" cy={height - 18} r="4" fill="#e2e8f0" />
         <text
           x="28"
           y={height - 2}
           textAnchor="middle"
-          className="fill-zinc-300 font-mono text-[10px] font-semibold"
+          className="fill-slate-300 font-mono text-[10px] font-semibold"
         >
           {originIata}
         </text>
 
-        {/* Optional layover node */}
         {layoverAirport && (
           <>
             <circle
               cx="160"
               cy={compact ? 24 : 26}
               r="3.5"
-              fill="#09090b"
-              stroke="#10b981"
+              fill="#05070b"
+              stroke="#f59e0b"
               strokeWidth="1.5"
             />
             <text
               x="160"
               y={compact ? 14 : 15}
               textAnchor="middle"
-              className="fill-zinc-400 font-mono text-[9px]"
+              className="fill-slate-400 font-mono text-[9px]"
             >
               via {layoverAirport}
             </text>
           </>
         )}
 
-        {/* Destination beacon */}
-        <circle cx="292" cy={height - 18} r="4.5" fill="#10b981" />
+        <circle cx="292" cy={height - 18} r="4.5" fill="#fbbf24" />
         {!prefersReduced && (
           <motion.circle
             cx="292"
             cy={height - 18}
             r="4.5"
-            stroke="#34d399"
+            stroke="#fbbf24"
             strokeWidth="1.5"
             initial={{ r: 4.5, opacity: 0.8 }}
             animate={{ r: 12, opacity: 0 }}
@@ -106,7 +101,7 @@ export function FlightArcSvg({
           x="292"
           y={height - 2}
           textAnchor="middle"
-          className="fill-emerald-400 font-mono text-[10px] font-semibold"
+          className="fill-amber-400 font-mono text-[10px] font-semibold"
         >
           {destinationIata}
         </text>
