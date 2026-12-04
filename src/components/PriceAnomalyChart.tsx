@@ -48,40 +48,37 @@ export function PriceAnomalyChart({
 
   return (
     <div className="w-full">
-      <div className="mb-1.5 flex items-center justify-between font-mono text-[11px] text-zinc-400">
+      <div className="mb-1.5 flex items-center justify-between font-mono text-[11px] text-slate-400">
         <span>HISTORIA CENY (30D)</span>
         <span>ŚR. 90D: {formatPLN(historicalAvgPln)}</span>
       </div>
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="w-full overflow-visible rounded-md border border-zinc-800/80 bg-zinc-950/70"
+        className="w-full overflow-visible rounded-md border border-slate-800/80 bg-[#05070b]"
       >
         <defs>
           <linearGradient id="lf-price-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
+            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.0" />
           </linearGradient>
         </defs>
 
-        {/* 90-day baseline dashed reference */}
         <line
           x1={padX}
           y1={avgY}
           x2={width - padX}
           y2={avgY}
-          stroke="rgba(161, 161, 170, 0.35)"
+          stroke="rgba(148, 163, 184, 0.35)"
           strokeDasharray="4 4"
           strokeWidth="1"
         />
 
-        {/* Area fill */}
         <path d={areaPath} fill="url(#lf-price-area)" />
 
-        {/* Price curve */}
         <motion.path
           d={linePath}
           fill="none"
-          stroke="#a1a1aa"
+          stroke="#94a3b8"
           strokeWidth="1.75"
           strokeLinejoin="round"
           initial={prefersReduced ? { pathLength: 1 } : { pathLength: 0 }}
@@ -89,13 +86,12 @@ export function PriceAnomalyChart({
           transition={{ duration: 0.75, ease: "easeOut" }}
         />
 
-        {/* Anomaly drop highlight */}
         <circle
           cx={lastPt.x}
           cy={lastPt.y}
           r="4.5"
-          fill="#10b981"
-          stroke="#09090b"
+          fill="#f59e0b"
+          stroke="#05070b"
           strokeWidth="1.5"
         />
         {!prefersReduced && (
@@ -104,7 +100,7 @@ export function PriceAnomalyChart({
             cy={lastPt.y}
             r="4.5"
             fill="none"
-            stroke="#34d399"
+            stroke="#fbbf24"
             strokeWidth="1.5"
             initial={{ r: 4.5, opacity: 0.9 }}
             animate={{ r: 13, opacity: 0 }}
