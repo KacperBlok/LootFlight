@@ -1,16 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DEFAULT_SNIPER_RULES, matchDealsToRules } from "@/lib/alerts";
-import { scoreFlightDeals } from "@/lib/glitchEngine";
-import { defaultProviderRegistry } from "@/lib/providers";
+import { defaultIngestionOrchestrator } from "@/lib/ingestion/orchestrator";
 import { canCreateSniperRule, TIER_CONFIGS } from "@/lib/subscriptions";
 import type { CabinClass, Region, SniperAlertRule, SubscriptionTier } from "@/lib/types";
 
 let sniperRulesStore: SniperAlertRule[] = [...DEFAULT_SNIPER_RULES];
 
 export async function GET() {
-  const rawQuotes = await defaultProviderRegistry.collectAllQuotes();
-  const scored = scoreFlightDeals(rawQuotes);
-  const matches = matchDealsToRules(sniperRulesStore, scored);
+  const ingestion = await defaultIngestionOrchestrator.run();
+  const matches = matchDealsToRules(sniperRulesStore, ingestion.deals);
 
   return NextResponse.json({
     rules: sniperRulesStore,
