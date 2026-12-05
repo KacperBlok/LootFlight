@@ -31,6 +31,9 @@ yarn-error.log*
 # env files
 .env*
 
+# runtime scraper cache
+/data/*.json
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
