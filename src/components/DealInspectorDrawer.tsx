@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Calendar, Lock, Plane, ShieldAlert, X } from "lucide-react";
+import { Calendar, ExternalLink, Lock, Plane, ShieldAlert, X } from "lucide-react";
 import type { GatedFlightDeal } from "@/lib/subscriptions";
 import { formatPLN } from "@/lib/utils";
 import { FlightArcSvg } from "./FlightArcSvg";
@@ -172,6 +172,18 @@ export function DealInspectorDrawer({
                     hotelu przez 24–48h do potwierdzenia biletu (e-ticket).
                   </p>
                 </div>
+              )}
+
+              {deal.bookingUrl && !deal.detailsLocked && (
+                <a
+                  href={deal.bookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 font-mono text-xs font-semibold text-slate-950 transition-all duration-150 hover:bg-amber-400 active:scale-[0.98]"
+                >
+                  Przejdź do oferty źródłowej ({deal.bookingSource})
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
               )}
             </div>
           </motion.aside>

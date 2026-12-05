@@ -8,6 +8,7 @@ import { TIER_CONFIGS } from "@/lib/subscriptions";
 import type {
   GlitchCategory,
   ProviderStatus,
+  ScrapeRunLog,
   SniperAlertRule,
   SubscriptionTier,
 } from "@/lib/types";
@@ -16,6 +17,7 @@ import { BoardingPassCard, BoardingPassSkeleton } from "./BoardingPassCard";
 import { DealInspectorDrawer } from "./DealInspectorDrawer";
 import { GlobalGlitchMap } from "./GlobalGlitchMap";
 import { PricingTiersSection } from "./PricingTiersSection";
+import { ScraperCommandCenter } from "./ScraperCommandCenter";
 import { SniperAlertsPanel } from "./SniperAlertsPanel";
 import { SplitFlapTicker } from "./SplitFlapTicker";
 import { TierSimulatorHeader } from "./TierSimulatorHeader";
@@ -23,6 +25,8 @@ import { TierSimulatorHeader } from "./TierSimulatorHeader";
 interface LootFlightDashboardProps {
   initialDeals: GatedFlightDeal[];
   initialTelemetry: ProviderStatus[];
+  initialLogs: ScrapeRunLog[];
+  initialLastUpdatedIso: string;
   initialRules: SniperAlertRule[];
   initialMatchesByRuleId: Record<string, GatedFlightDeal[]>;
 }
@@ -40,6 +44,8 @@ const CATEGORY_TABS: { key: FilterCategory; label: string }[] = [
 export function LootFlightDashboard({
   initialDeals,
   initialTelemetry,
+  initialLogs,
+  initialLastUpdatedIso,
   initialRules,
   initialMatchesByRuleId,
 }: LootFlightDashboardProps) {
@@ -47,6 +53,10 @@ export function LootFlightDashboard({
   const [tier, setTier] = useState<SubscriptionTier>("PREMIUM");
   const [deals, setDeals] = useState<GatedFlightDeal[]>(initialDeals);
   const [telemetry, setTelemetry] = useState<ProviderStatus[]>(initialTelemetry);
+  const [logs, setLogs] = useState<ScrapeRunLog[]>(initialLogs);
+  const [lastUpdatedIso, setLastUpdatedIso] = useState<string>(
+    initialLastUpdatedIso
+  );
   const [rules, setRules] = useState<SniperAlertRule[]>(initialRules);
   const [matchesByRuleId, setMatchesByRuleId] = useState<
     Record<string, GatedFlightDeal[]>
@@ -55,6 +65,7 @@ export function LootFlightDashboard({
   const [category, setCategory] = useState<FilterCategory>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [loadingDeals, setLoadingDeals] = useState(false);
+  const [isScraping, setIsScraping] = useState(false);
   const [selectedDeal, setSelectedDeal] = useState<GatedFlightDeal | null>(null);
 
   const caps = TIER_CONFIGS[tier];
@@ -77,11 +88,39 @@ export function LootFlightDashboard({
         const data = await res.json();
         setDeals(data.deals ?? []);
         setTelemetry(data.telemetry ?? []);
+        if (data.logs) setLogs(data.logs);
+        if (data.scannedAtIso) setLastUpdatedIso(data.scannedAtIso);
       } finally {
         setLoadingDeals(false);
       }
     },
     []
+  );
+
+  const handleForceScrape = useCallback(
+    async (routeQuery?: string) => {
+      setIsScraping(true);
+      try {
+        const res = await fetch("/api/scrape", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tier,
+            route: routeQuery,
+            includePlaywright: true,
+          }),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        setDeals(data.deals ?? []);
+        setTelemetry(data.telemetry ?? []);
+        setLogs(data.logs ?? []);
+        if (data.scannedAtIso) setLastUpdatedIso(data.scannedAtIso);
+      } finally {
+        setIsScraping(false);
+      }
+    },
+    [tier]
   );
 
   const fetchAlerts = useCallback(async () => {
@@ -127,6 +166,15 @@ export function LootFlightDashboard({
             telemetry={telemetry}
             priorityScanner={caps.priorityScanner}
             onSelectDeal={setSelectedDeal}
+          />
+
+          {/* Radar & Scraper Command Center */}
+          <ScraperCommandCenter
+            telemetry={telemetry}
+            logs={logs}
+            lastUpdatedIso={lastUpdatedIso}
+            isScraping={isScraping}
+            onForceScrape={handleForceScrape}
           />
 
           {/* Filter & Search Toolbar */}
@@ -185,7 +233,7 @@ export function LootFlightDashboard({
               <button
                 type="button"
                 onClick={() => fetchDeals(tier, category, searchQuery)}
-                aria-label="Odśwież skaner"
+                aria-label="Odśwież listę"
                 className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-[#05070b] px-3 py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-slate-700 hover:bg-slate-900"
               >
                 <RefreshCw
@@ -194,7 +242,7 @@ export function LootFlightDashboard({
                     loadingDeals && "animate-spin text-amber-400"
                   )}
                 />
-                Skanuj
+                Odśwież
               </button>
             </div>
           </section>
