@@ -21,9 +21,19 @@ const RSS_FEED_SOURCES: FeedSource[] = [
     url: "https://www.fly4free.pl/feed/",
   },
   {
+    id: "mleczne-podroze",
+    label: "Mleczne Podróże",
+    url: "https://mlecznepodroze.pl/feed/",
+  },
+  {
     id: "wakacyjnipiraci",
     label: "WakacyjniPiraci",
     url: "https://www.wakacyjnipiraci.pl/feed",
+  },
+  {
+    id: "the-flight-deal",
+    label: "The Flight Deal",
+    url: "https://www.theflightdeal.com/feed/",
   },
   {
     id: "secretflying",
@@ -170,6 +180,7 @@ export class DealFeedScraperAdapter implements FlightProviderAdapter {
       .each((idx, el) => {
         const title = $(el).find("title").first().text().trim();
         const link = $(el).find("link").first().text().trim();
+        if (!link || !link.startsWith("http")) return;
         const pubDate = $(el).find("pubDate").first().text().trim();
         const descRaw = $(el).find("description").first().text();
         const descText = load(descRaw).text().trim();

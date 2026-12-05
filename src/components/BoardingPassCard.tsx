@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Clock, ExternalLink, Lock, Plane, Sparkles, Zap } from "lucide-react";
 import type { GatedFlightDeal } from "@/lib/subscriptions";
 import type { GlitchCategory } from "@/lib/types";
-import { cn, formatPLN, formatRelativeMinutes, resolveBookingUrl } from "@/lib/utils";
+import { cn, formatPLN, formatRelativeMinutes } from "@/lib/utils";
 
 interface BoardingPassCardProps {
   deal: GatedFlightDeal;
@@ -184,20 +184,18 @@ export function BoardingPassCard({
         </div>
 
         <div className="hidden items-center gap-2 md:flex">
-          <a
-            href={resolveBookingUrl(
-              deal.origin.iata,
-              deal.destination.iata,
-              deal.bookingUrl
-            )}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-amber-300 transition-colors hover:bg-amber-500 hover:text-slate-950"
-          >
-            Kup lot
-            <ExternalLink className="h-3 w-3" />
-          </a>
+          {deal.bookingUrl && (
+            <a
+              href={deal.bookingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-amber-300 transition-colors hover:bg-amber-500 hover:text-slate-950"
+            >
+              Kup lot
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
           <span className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-300 group-hover:text-amber-400">
             Detale
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

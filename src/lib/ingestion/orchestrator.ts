@@ -1,6 +1,5 @@
 import { scoreFlightDeals } from "../glitchEngine";
 import { AmadeusApiAdapter, KiwiTequilaAdapter } from "../providers/apiAdapters";
-import { MockGlitchProvider } from "../providers/mockGlitchProvider";
 import { PlaywrightScraperAdapter } from "../providers/playwrightScraper";
 import type { FetchDealsOptions } from "../providers/types";
 import type {
@@ -69,7 +68,6 @@ export class IngestionOrchestrator {
   private readonly playwrightScraper = new PlaywrightScraperAdapter();
   private readonly amadeusAdapter = new AmadeusApiAdapter();
   private readonly kiwiAdapter = new KiwiTequilaAdapter();
-  private readonly mockProvider = new MockGlitchProvider();
 
   async run(options: IngestionRunOptions = {}): Promise<IngestionResult> {
     const existingDb = await loadCacheDb();
@@ -105,12 +103,11 @@ export class IngestionOrchestrator {
       origins: options.origins,
     };
 
-    const [feedQuotes, amadeusQuotes, kiwiQuotes, mockQuotes, pwQuotes] =
+    const [feedQuotes, amadeusQuotes, kiwiQuotes, pwQuotes] =
       await Promise.all([
         this.feedScraper.fetchDeals(fetchOpts).catch(() => []),
         this.amadeusAdapter.fetchDeals(fetchOpts).catch(() => []),
         this.kiwiAdapter.fetchDeals(fetchOpts).catch(() => []),
-        this.mockProvider.fetchDeals(fetchOpts).catch(() => []),
         options.includePlaywright
           ? this.playwrightScraper.fetchDeals(fetchOpts).catch(() => [])
           : Promise.resolve([]),
@@ -121,8 +118,9 @@ export class IngestionOrchestrator {
       ...feedQuotes,
       ...amadeusQuotes,
       ...kiwiQuotes,
-      ...mockQuotes,
-    ];
+    ].filter(
+      (q) => typeof q.bookingUrl === "string" && q.bookingUrl.startsWith("http")
+    );
 
     let deduped = deduplicateQuotes(combined);
     if (options.destinationIata) {

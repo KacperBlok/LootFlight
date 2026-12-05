@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Calendar, ExternalLink, Lock, Plane, ShieldAlert, X } from "lucide-react";
 import type { GatedFlightDeal } from "@/lib/subscriptions";
-import { formatPLN, resolveBookingUrl } from "@/lib/utils";
+import { formatPLN } from "@/lib/utils";
 import { FlightArcSvg } from "./FlightArcSvg";
 import { PriceAnomalyChart } from "./PriceAnomalyChart";
 
@@ -174,20 +174,14 @@ export function DealInspectorDrawer({
                 </div>
               )}
 
-              {!deal.detailsLocked && (
+              {deal.bookingUrl && !deal.detailsLocked && (
                 <a
-                  href={resolveBookingUrl(
-                    deal.origin.iata,
-                    deal.destination.iata,
-                    deal.bookingUrl
-                  )}
+                  href={deal.bookingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 font-mono text-xs font-semibold text-slate-950 transition-all duration-150 hover:bg-amber-400 active:scale-[0.98]"
                 >
-                  {deal.bookingUrl
-                    ? `Przejdź do oferty źródłowej (${deal.bookingSource})`
-                    : `Sprawdź i kup w Google Flights (${deal.origin.iata} → ${deal.destination.iata})`}
+                  Przejdź do oferty i kup ({deal.bookingSource})
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               )}
