@@ -34,10 +34,16 @@ describe("providers & scraper utilities", () => {
   });
 
   it("collects quotes and telemetry from ProviderRegistry", async () => {
-    const registry = new ProviderRegistry();
-    const quotes = await registry.collectAllQuotes();
-    const telemetry = registry.getTelemetry();
-    expect(quotes.length).toBeGreaterThanOrEqual(8);
-    expect(telemetry.length).toBe(4);
+    const prev = process.env.ENABLE_PLAYWRIGHT_SCRAPER;
+    process.env.ENABLE_PLAYWRIGHT_SCRAPER = "false";
+    try {
+      const registry = new ProviderRegistry();
+      const quotes = await registry.collectAllQuotes();
+      const telemetry = registry.getTelemetry();
+      expect(quotes.length).toBeGreaterThanOrEqual(8);
+      expect(telemetry.length).toBe(4);
+    } finally {
+      process.env.ENABLE_PLAYWRIGHT_SCRAPER = prev;
+    }
   });
 });
