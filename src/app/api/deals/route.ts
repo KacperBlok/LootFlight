@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { parseRouteQuery, scoreFlightDeals } from "@/lib/glitchEngine";
-import { defaultProviderRegistry } from "@/lib/providers";
+import { parseRouteQuery } from "@/lib/glitchEngine";
+import { defaultIngestionOrchestrator } from "@/lib/ingestion/orchestrator";
 import { applyTierGate, TIER_CONFIGS } from "@/lib/subscriptions";
 import type { GlitchCategory, SubscriptionTier } from "@/lib/types";
 
@@ -16,8 +16,8 @@ export async function GET(request: NextRequest) {
   const query = searchParams.get("q") ?? "";
   const category = searchParams.get("category") as GlitchCategory | null;
 
-  const rawQuotes = await defaultProviderRegistry.collectAllQuotes();
-  let scored = scoreFlightDeals(rawQuotes);
+  const ingestion = await defaultIngestionOrchestrator.run();
+  let scored = ingestion.deals;
 
   if (query.trim()) {
     const parsed = parseRouteQuery(query);
@@ -26,10 +26,7 @@ export async function GET(request: NextRequest) {
       if (parsed.maxPricePln && deal.pricePln > parsed.maxPricePln) {
         return false;
       }
-      if (
-        parsed.origins.length > 0 &&
-        parsed.destinations.length > 0
-      ) {
+      if (parsed.origins.length > 0 && parsed.destinations.length > 0) {
         return (
           parsed.origins.includes(deal.origin.iata) &&
           parsed.destinations.includes(deal.destination.iata)
@@ -55,14 +52,15 @@ export async function GET(request: NextRequest) {
   }
 
   const gatedDeals = applyTierGate(scored, tier);
-  const telemetry = defaultProviderRegistry.getTelemetry();
 
   return NextResponse.json({
     tier,
     capabilities: TIER_CONFIGS[tier],
     totalCount: gatedDeals.length,
     deals: gatedDeals,
-    telemetry,
-    scannedAtIso: new Date().toISOString(),
+    telemetry: ingestion.telemetry,
+    logs: ingestion.logs,
+    cacheHit: ingestion.cacheHit,
+    scannedAtIso: ingestion.lastUpdatedIso,
   });
 }
