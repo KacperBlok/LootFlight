@@ -9,7 +9,7 @@ export interface FetchDealsOptions {
 export interface FlightProviderAdapter {
   readonly id: string;
   readonly name: string;
-  readonly kind: "SCRAPER" | "API" | "MOCK";
+  readonly kind: "SCRAPER" | "FEED" | "API" | "CACHE" | "MOCK";
   fetchDeals(options?: FetchDealsOptions): Promise<RawFlightQuote[]>;
   getStatus(): ProviderStatus;
 }
