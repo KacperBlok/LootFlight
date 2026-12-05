@@ -51,6 +51,7 @@ export interface RawFlightQuote {
   detectedAtIso: string;
   fareBasisCode: string;
   seatsLeft: number;
+  bookingUrl?: string;
   priceHistory: PriceHistoryPoint[];
 }
 
@@ -79,9 +80,22 @@ export interface SniperAlertRule {
 export interface ProviderStatus {
   id: string;
   name: string;
-  kind: "SCRAPER" | "API" | "MOCK";
-  health: "ONLINE" | "RATE_LIMITED" | "STANDBY";
+  kind: "SCRAPER" | "FEED" | "API" | "CACHE" | "MOCK";
+  health: "ONLINE" | "RATE_LIMITED" | "STANDBY" | "FALLBACK";
   latencyMs: number;
   proxiesActive?: number;
   requestsPerMin: number;
+  dealsCollected?: number;
+  lastScanIso?: string;
+  message?: string;
+}
+
+export interface ScrapeRunLog {
+  id: string;
+  timestampIso: string;
+  source: string;
+  status: "OK" | "FALLBACK" | "RATE_LIMITED" | "ERROR";
+  dealsFound: number;
+  durationMs: number;
+  message: string;
 }
