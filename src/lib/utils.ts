@@ -19,3 +19,21 @@ export function formatRelativeMinutes(minutesAgo: number): string {
   const mins = Math.round(minutesAgo % 60);
   return mins > 0 ? `${hours}h ${mins}m temu` : `${hours}h temu`;
 }
+
+/**
+ * Return the direct offer URL or generate a Google Flights search deep link
+ * for the given origin/destination IATA pair.
+ */
+export function resolveBookingUrl(
+  originIata: string,
+  destinationIata: string,
+  bookingUrl?: string
+): string {
+  if (bookingUrl && bookingUrl.startsWith("http")) {
+    return bookingUrl;
+  }
+  const query = encodeURIComponent(
+    `Flights to ${destinationIata} from ${originIata}`
+  );
+  return `https://www.google.com/travel/flights?q=${query}&curr=PLN&hl=pl`;
+}
